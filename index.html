@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>GalacticEnterprise</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #f8fafc; font-family: "Segoe UI", system-ui, sans-serif; }
+      #boot { display: flex; height: 100%; align-items: center; justify-content: center; flex-direction: column; gap: 14px; color: #64748b; }
+      #boot .mark { display: flex; height: 48px; width: 48px; align-items: center; justify-content: center; border-radius: 12px; background: #4f46e5; color: white; font-size: 20px; font-weight: 700; box-shadow: 0 8px 24px rgba(79,70,229,.25); animation: pulse 1.4s ease-in-out infinite; }
+      #boot p { margin: 0; font-size: 14px; }
+      @keyframes pulse { 50% { opacity: .6; transform: scale(.96); } }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="boot">
+        <div class="mark">G</div>
+        <p>Starting GalacticEnterprise…</p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
