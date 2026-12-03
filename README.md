@@ -46,12 +46,12 @@ npm run tauri build # release build + Windows installers
 ```
 
 Installers are written to `src-tauri/target/release/bundle/`:
-- `msi/GalacticEnterprise_0.2.0_x64_en-US.msi`
-- `nsis/GalacticEnterprise_0.2.0_x64-setup.exe`
+- `msi/GalacticEnterprise_0.3.0_x64_en-US.msi`
+- `nsis/GalacticEnterprise_0.3.0_x64-setup.exe`
 
 ## Auto-updates (GitHub Actions)
 
-Releases are built automatically on tag push. The app checks for updates on startup.
+Releases are built automatically on tag push. The app checks for updates on startup and shows an indicator in the header when a new version is available.
 
 ### Release workflow
 
@@ -60,11 +60,11 @@ Releases are built automatically on tag push. The app checks for updates on star
 git add . && git commit -m "feat: your changes"
 
 # 2. Bump version in BOTH files:
-#    package.json          -> "version": "0.3.0"
-#    src-tauri/Cargo.toml  -> version = "0.3.0"
+#    package.json          -> "version": "0.4.0"
+#    src-tauri/Cargo.toml  -> version = "0.4.0"
 
 # 3. Tag & push (triggers GitHub Actions build + release)
-git tag v0.3.0
+git tag v0.4.0
 git push origin main --tags
 ```
 
@@ -82,9 +82,15 @@ git push origin main --tags
    - Calls `check()` from `@tauri-apps/plugin-updater` on startup
    - Auto-downloads and installs updates via `downloadAndInstall()`
 
+4. **Update indicator** in header (top-right):
+   - Shows green badge with version when update available
+   - Click "Update" button to download & install immediately
+   - Checks automatically every 4 hours
+
 ### What users get
 
 - **Auto-update** on next app launch (silent background check)
+- **Manual update** via header indicator (shows version, one-click install)
 - **Manual download** from GitHub Releases page (`.msi` / `.exe`)
 
 > ⚠️ Keep `keypair.toml` secure. If lost, you cannot sign updates.
