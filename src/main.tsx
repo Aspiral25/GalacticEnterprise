@@ -5,6 +5,7 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import { ToastProvider } from "./components/ToastProvider";
 import { logFrontendError } from "./lib/diagnostics";
 import { AppProvider } from "./lib/app-context";
+import { checkAndUpdate } from "@tauri-apps/plugin-updater";
 import "./index.css";
 
 window.addEventListener("error", (event) => {
@@ -12,6 +13,15 @@ window.addEventListener("error", (event) => {
 });
 window.addEventListener("unhandledrejection", (event) => {
   logFrontendError("unhandled rejection", event.reason);
+});
+
+// Check for updates on startup
+checkAndUpdate().then((result) => {
+  if (result) {
+    console.log("Update applied:", result.manifest.version);
+  }
+}).catch((err) => {
+  console.error("Update check failed:", err);
 });
 
 createRoot(document.getElementById("root")!).render(
