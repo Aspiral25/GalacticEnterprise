@@ -21,6 +21,7 @@ import { cn } from "../../lib/utils";
 import { useTheme } from "../ThemeProvider";
 import { Badge, Button } from "../ui";
 import { Drawer } from "../Drawer";
+import { UpdateIndicator } from "../UpdateIndicator";
 
 const navigation = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -160,8 +161,9 @@ export function AppShell() {
             <span className="text-xs text-slate-400 dark:text-slate-500">Overview</span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="relative hidden lg:block">
+            <div className="flex items-center gap-3">
+              <UpdateIndicator />
+              <div className="relative hidden lg:block">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 id="global-search"
