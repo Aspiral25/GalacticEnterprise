@@ -18,7 +18,7 @@ See [DRAFT.md](./DRAFT.md) for the full product design and implementation phases
 ## Requirements
 
 - Rust 1.80+ (with the MSVC toolchain on Windows)
-- Node.js 20+
+- Node.js 22+
 - WebView2 (pre-installed on Windows 11)
 - A Neon PostgreSQL connection string
 
@@ -46,8 +46,48 @@ npm run tauri build # release build + Windows installers
 ```
 
 Installers are written to `src-tauri/target/release/bundle/`:
-- `msi/GalacticEnterprise_0.1.0_x64_en-US.msi`
-- `nsis/GalacticEnterprise_0.1.0_x64-setup.exe`
+- `msi/GalacticEnterprise_0.2.0_x64_en-US.msi`
+- `nsis/GalacticEnterprise_0.2.0_x64-setup.exe`
+
+## Auto-updates (GitHub Actions)
+
+Releases are built automatically on tag push. The app checks for updates on startup.
+
+### Release workflow
+
+```bash
+# 1. Make changes, commit
+git add . && git commit -m "feat: your changes"
+
+# 2. Bump version in BOTH files:
+#    package.json          -> "version": "0.3.0"
+#    src-tauri/Cargo.toml  -> version = "0.3.0"
+
+# 3. Tag & push (triggers GitHub Actions build + release)
+git tag v0.3.0
+git push origin main --tags
+```
+
+### One-time setup (already done)
+
+1. **GitHub Secrets** (Settings → Secrets → Actions):
+   - `TAURI_PRIVATE_KEY` — content of `keypair.toml`
+   - `TAURI_KEY_PASSWORD` — your key password
+
+2. **Updater config** in `src-tauri/tauri.conf.json`:
+   - `pubkey` — public key from `keypair.toml.pub`
+   - `endpoints` — GitHub Releases `latest.json` URL
+
+3. **Frontend** in `src/main.tsx`:
+   - Calls `check()` from `@tauri-apps/plugin-updater` on startup
+   - Auto-downloads and installs updates via `downloadAndInstall()`
+
+### What users get
+
+- **Auto-update** on next app launch (silent background check)
+- **Manual download** from GitHub Releases page (`.msi` / `.exe`)
+
+> ⚠️ Keep `keypair.toml` secure. If lost, you cannot sign updates.
 
 ## Keyboard shortcuts
 
