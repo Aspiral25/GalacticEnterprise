@@ -100,8 +100,11 @@ async fn build_dashboard(state: &AppState) -> AppResult<DashboardData> {
 
     let awaiting_quotations = query_as::<_, DocumentView>(
         "SELECT * FROM document_views
-         WHERE kind = 'quotation' AND invoice_id IS NULL
-           AND status <> 'closed'
+         WHERE kind = 'quotation' AND status <> 'closed'
+           AND NOT EXISTS (
+               SELECT 1 FROM documents i
+               WHERE i.quotation_id = document_views.id
+           )
          ORDER BY issue_date DESC LIMIT 5",
     )
     .fetch_all(&pool)

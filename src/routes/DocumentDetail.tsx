@@ -247,10 +247,22 @@ export function DocumentDetail() {
           <CardContent className="px-8 py-6">
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">To</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  {document.kind === "invoice" ? "Bill to" : "Prepared for"}
+                </p>
                 <p className="mt-1.5 font-medium text-slate-900 dark:text-white">
                   {document.client_name}
                 </p>
+                {document.client_address && (
+                  <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600 dark:text-slate-300">
+                    {document.client_address}
+                  </p>
+                )}
+                {document.delivery_type && (
+                  <p className="mt-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400">
+                    Delivery: {document.delivery_type}
+                  </p>
+                )}
               </div>
               <div className="sm:text-right">
                 <p className="text-xs text-slate-500 dark:text-slate-400">

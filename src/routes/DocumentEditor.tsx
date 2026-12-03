@@ -26,6 +26,30 @@ interface LineDraft {
 
 let nextKey = 1;
 
+const CURRENCIES = [
+  "MYR",
+  "USD",
+  "EUR",
+  "GBP",
+  "SGD",
+  "AUD",
+  "CAD",
+  "JPY",
+  "CNY",
+  "HKD",
+  "INR",
+  "AED",
+  "SAR",
+];
+
+const DELIVERY_OPTIONS = [
+  "Self pick up",
+  "Lalamove",
+  "Grab",
+  "Postage",
+  "Other",
+];
+
 const blankLine = (): LineDraft => ({
   key: nextKey++,
   item_id: null,
@@ -65,6 +89,9 @@ export function DocumentEditor() {
   const [clientId, setClientId] = useState("");
   const [issueDate, setIssueDate] = useState(today());
   const [dueDate, setDueDate] = useState("");
+  const [currency, setCurrency] = useState("MYR");
+  const [deliveryType, setDeliveryType] = useState("");
+  const [deliveryOther, setDeliveryOther] = useState("");
   const [notes, setNotes] = useState("");
   const [terms, setTerms] = useState("");
   const [lines, setLines] = useState<LineDraft[]>([blankLine()]);
@@ -86,6 +113,15 @@ export function DocumentEditor() {
         setClientId(detail.document.client_id);
         setIssueDate(detail.document.issue_date);
         setDueDate(detail.document.due_date ?? "");
+        setCurrency(detail.document.currency || "MYR");
+        if (detail.document.delivery_type) {
+          if (DELIVERY_OPTIONS.includes(detail.document.delivery_type)) {
+            setDeliveryType(detail.document.delivery_type);
+          } else {
+            setDeliveryType("Other");
+            setDeliveryOther(detail.document.delivery_type);
+          }
+        }
         setNotes(detail.document.notes ?? "");
         setTerms(detail.document.terms ?? "");
         setLines(
@@ -141,11 +177,17 @@ export function DocumentEditor() {
       return;
     }
 
+    const resolvedDelivery = (
+      deliveryType === "Other" ? deliveryOther : deliveryType
+    ).trim();
+
     const input: DocumentInput = {
       kind,
       client_id: clientId,
       issue_date: issueDate,
       due_date: dueDate || null,
+      currency,
+      delivery_type: resolvedDelivery || null,
       status: "created",
       notes: notes || null,
       terms: terms || null,
@@ -244,6 +286,51 @@ export function DocumentEditor() {
                   </label>
                   <Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
                 </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Currency
+                  </label>
+                  <select
+                    value={currency}
+                    onChange={(event) => setCurrency(event.target.value)}
+                    className="input-base"
+                  >
+                    {CURRENCIES.map((code) => (
+                      <option key={code} value={code}>
+                        {code}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Delivery method
+                  </label>
+                  <select
+                    value={deliveryType}
+                    onChange={(event) => setDeliveryType(event.target.value)}
+                    className="input-base"
+                  >
+                    <option value="">No delivery / not specified</option>
+                    {DELIVERY_OPTIONS.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {deliveryType === "Other" && (
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                      Other delivery details
+                    </label>
+                    <Input
+                      value={deliveryOther}
+                      onChange={(event) => setDeliveryOther(event.target.value)}
+                      placeholder="e.g. DHL, customer arrange"
+                    />
+                  </div>
+                )}
               </div>
               {clients.length === 0 && (
                 <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
@@ -373,7 +460,7 @@ export function DocumentEditor() {
                 <span className="text-slate-400">Not in v1</span>
               </div>
               <div className="flex items-center justify-between border-t border-slate-200 pt-3 text-base font-semibold text-slate-900 dark:border-slate-700 dark:text-white">
-                <span>Total</span>
+                <span>Total ({currency})</span>
                 <span className="tabular-nums">{money(subtotal)}</span>
               </div>
             </div>

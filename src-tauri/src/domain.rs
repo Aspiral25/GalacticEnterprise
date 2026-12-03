@@ -256,6 +256,7 @@ pub struct DocumentView {
     pub number: String,
     pub client_id: Uuid,
     pub client_name: String,
+    pub client_address: Option<String>,
     pub quotation_id: Option<Uuid>,
     pub quotation_number: Option<String>,
     pub invoice_id: Option<Uuid>,
@@ -264,6 +265,7 @@ pub struct DocumentView {
     pub due_date: Option<NaiveDate>,
     pub status: String,
     pub currency: String,
+    pub delivery_type: Option<String>,
     pub subtotal_cents: i64,
     pub total_cents: i64,
     pub notes: Option<String>,
@@ -311,6 +313,10 @@ pub struct DocumentInput {
     pub issue_date: String,
     #[serde(default)]
     pub due_date: Option<String>,
+    #[serde(default = "default_currency")]
+    pub currency: String,
+    #[serde(default)]
+    pub delivery_type: Option<String>,
     #[serde(default = "default_draft")]
     pub status: DocumentStatus,
     #[serde(default)]
@@ -323,6 +329,10 @@ pub struct DocumentInput {
 
 fn default_draft() -> DocumentStatus {
     DocumentStatus::Created
+}
+
+fn default_currency() -> String {
+    "MYR".to_string()
 }
 
 #[derive(Debug, Clone, Serialize)]

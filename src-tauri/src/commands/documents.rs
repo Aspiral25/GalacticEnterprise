@@ -55,6 +55,15 @@ fn totals(lines: &[DocumentLineInput]) -> AppResult<(i64, i64)> {
     Ok((subtotal, subtotal))
 }
 
+fn normalize_currency(value: &str) -> String {
+    let trimmed = value.trim().to_uppercase();
+    if trimmed.len() == 3 && trimmed.chars().all(|c| c.is_ascii_alphabetic()) {
+        trimmed
+    } else {
+        "MYR".to_string()
+    }
+}
+
 async fn next_number(
     tx: &mut PgConnection,
     kind: DocumentKind,
@@ -207,6 +216,7 @@ pub async fn create_document(
         ));
     }
     let (subtotal, total) = totals(&input.lines)?;
+    let currency = normalize_currency(&input.currency);
 
     let mut tx = pool.begin().await?;
     let number = next_number(&mut tx, input.kind, issue_date.year()).await?;
@@ -214,9 +224,9 @@ pub async fn create_document(
 
     sqlx::query(
         "INSERT INTO documents
-         (id, kind, number, client_id, issue_date, due_date, status, currency,
+         (id, kind, number, client_id, issue_date, due_date, status, currency, delivery_type,
           subtotal_cents, total_cents, notes, terms)
-         VALUES ($1, $2::document_kind, $3, $4, $5, $6, $7, 'USD', $8, $9, $10, $11)",
+         VALUES ($1, $2::document_kind, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
     )
     .bind(id)
     .bind(input.kind.as_str())
@@ -225,6 +235,8 @@ pub async fn create_document(
     .bind(issue_date)
     .bind(due_date)
     .bind(input.status.as_str())
+    .bind(currency)
+    .bind(clean(input.delivery_type))
     .bind(subtotal)
     .bind(total)
     .bind(clean(input.notes))
@@ -260,6 +272,7 @@ pub async fn update_document(
         ));
     }
     let (subtotal, total) = totals(&input.lines)?;
+    let currency = normalize_currency(&input.currency);
 
     let mut tx = pool.begin().await?;
     let current: Option<(String, String)> =
@@ -282,15 +295,18 @@ pub async fn update_document(
 
     sqlx::query(
         "UPDATE documents SET
-            client_id = $2, issue_date = $3, due_date = $4,
-            subtotal_cents = $5, total_cents = $6,
-            notes = $7, terms = $8, updated_at = now()
+            client_id = $2, issue_date = $3, due_date = $4, currency = $5,
+            delivery_type = $6,
+            subtotal_cents = $7, total_cents = $8,
+            notes = $9, terms = $10, updated_at = now()
          WHERE id = $1",
     )
     .bind(document_id)
     .bind(client_id)
     .bind(issue_date)
     .bind(due_date)
+    .bind(currency)
+    .bind(clean(input.delivery_type))
     .bind(subtotal)
     .bind(total)
     .bind(clean(input.notes))
@@ -441,6 +457,8 @@ pub async fn duplicate_document(
             .document
             .due_date
             .map(|date| date.format("%Y-%m-%d").to_string()),
+        currency: source.document.currency.clone(),
+        delivery_type: source.document.delivery_type.clone(),
         status: DocumentStatus::Created,
         notes: clean(source.document.notes),
         terms: clean(source.document.terms),

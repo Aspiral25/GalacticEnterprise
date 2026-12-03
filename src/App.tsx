@@ -32,6 +32,7 @@ export default function App() {
 
   if (loading || !status) return <LoadingSplash />;
   if (!status.configured) return <SetupScreen />;
+  if (!status.connected) return <LoadingSplash />;
 
   return (
     <Routes>

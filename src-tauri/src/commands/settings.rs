@@ -12,7 +12,7 @@ use crate::{
 };
 
 /// Bump whenever a new migration is added.
-const SCHEMA_VERSION: i32 = 7;
+const SCHEMA_VERSION: i32 = 9;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct SetupStatus {

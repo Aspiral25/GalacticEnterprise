@@ -11,7 +11,7 @@ See [DRAFT.md](./DRAFT.md) for the full product design and implementation phases
 - Connection test, automatic database migration and connection status in the sidebar and Settings.
 - Complete database schema: business profile, clients, items with auto-generated part numbers, documents with quotation → invoice → receipt links, lines, payments, sequences, dashboard views and audit log.
 - **Phase 2:** full Clients and Items CRUD, searchable client directory, item catalogue with auto-generated read-only part numbers, Part Numbers registry with usage counts, editable business profile with PNG logo upload, toasts and reusable drawer/modal UI.
-- **Phase 3:** live dashboard (KPIs, conversion pipeline, awaiting lists, recent documents), document list with filters, full document editor with part-number dropdown, linked document detail view, manual creation, quotation → invoice → receipt conversion, duplication, status changes and printing.
+- **Phase 3:** live dashboard (KPIs, conversion pipeline, awaiting lists, recent documents), document list with filters, full document editor with part-number dropdown and per-document currency selection (defaults to MYR), linked document detail view, manual creation, quotation → invoice → receipt conversion, duplication, status changes and printing.
 - **Phase 4:** branded A4 PDF templates for all three document types with your logo and business profile, native save dialog and download from the document detail page or documents list. The PDF library is lazy-loaded so startup stays fast.
 - **Simplified workflow:** every document uses just three statuses — **Created → Converted → Closed**. Quotations convert to invoices, invoices convert to receipts, and any document can be closed early. Manual creation still works at any step.
 
@@ -35,7 +35,7 @@ For day-to-day launching when you haven't changed code, use `npm run launch` (sk
 
 On first launch, paste your Neon connection string (`postgresql://…`), click **Test connection** (optional) then **Save & continue**. The app creates all tables automatically.
 
-Startup is non-blocking: the window and navigation appear immediately and the database connects in the background (shown as "Connecting…" in the sidebar). Neon's free tier can take 20–30 seconds to wake from suspension; that no longer delays the UI.
+Startup is non-blocking: the window and navigation appear immediately and the database connects in the background (shown as "Connecting…" in the sidebar). Neon's free tier can take 20–30 seconds to wake from suspension; with a 180-second timeout the app waits long enough for the connection to establish.
 
 ## Build & test
 

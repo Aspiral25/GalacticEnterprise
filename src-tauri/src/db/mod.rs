@@ -24,7 +24,13 @@ pub fn parse_options(url: &str) -> AppResult<PgConnectOptions> {
         ));
     }
 
-    trimmed.parse::<PgConnectOptions>().map_err(|err| {
+    trimmed.parse::<PgConnectOptions>().map(|options| {
+        // Disable per-connection prepared-statement caching. Pooled connections
+        // (e.g. Neon's transaction pooler) can otherwise reuse a cached plan whose
+        // result type changed after a migration altered a view, raising
+        // "cached plan must not change result type".
+        options.statement_cache_capacity(0)
+    }).map_err(|err| {
         crate::error::AppError::InvalidConnection(err.to_string())
     })
 }

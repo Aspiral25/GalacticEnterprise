@@ -126,6 +126,7 @@ export interface DocumentView {
   number: string;
   client_id: string;
   client_name: string;
+  client_address: string | null;
   quotation_id: string | null;
   quotation_number: string | null;
   invoice_id: string | null;
@@ -134,6 +135,7 @@ export interface DocumentView {
   due_date: string | null;
   status: DocumentStatus;
   currency: string;
+  delivery_type: string | null;
   subtotal_cents: number;
   total_cents: number;
   notes: string | null;
@@ -174,6 +176,8 @@ export interface DocumentInput {
   client_id: string;
   issue_date: string;
   due_date?: string | null;
+  currency?: string;
+  delivery_type?: string | null;
   status: DocumentStatus;
   notes?: string | null;
   terms?: string | null;
