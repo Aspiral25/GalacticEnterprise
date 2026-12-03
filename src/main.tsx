@@ -5,7 +5,7 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import { ToastProvider } from "./components/ToastProvider";
 import { logFrontendError } from "./lib/diagnostics";
 import { AppProvider } from "./lib/app-context";
-import { checkAndUpdate } from "@tauri-apps/plugin-updater";
+import { check } from "@tauri-apps/plugin-updater";
 import "./index.css";
 
 window.addEventListener("error", (event) => {
@@ -16,11 +16,14 @@ window.addEventListener("unhandledrejection", (event) => {
 });
 
 // Check for updates on startup
-checkAndUpdate().then((result) => {
-  if (result) {
-    console.log("Update applied:", result.manifest.version);
+check().then((update) => {
+  if (update) {
+    console.log("Update available:", update.version);
+    update.downloadAndInstall().catch((err: Error) => {
+      console.error("Update install failed:", err);
+    });
   }
-}).catch((err) => {
+}).catch((err: Error) => {
   console.error("Update check failed:", err);
 });
 
